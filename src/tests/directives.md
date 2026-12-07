@@ -43,11 +43,11 @@ Directives can generally be found by browsing the
 
 ### Assembly
 
-<!-- date-check: Oct 2024 -->
+<!-- date-check: Dec 2026 -->
 
 | Directive         | Explanation                   | Supported test suites | Possible values                        |
 |-------------------|-------------------------------|-----------------------|----------------------------------------|
-| `assembly-output` | Assembly output kind to check | `assembly`            | `emit-asm`, `bpf-linker`, `ptx-linker` |
+| `assembly-output` | Assembly output kind to check | `assembly`            | `emit-asm`, `bpf-linker`               |
 
 ### Auxiliary builds
 
@@ -111,7 +111,7 @@ comparison](ui.md#output-comparison) and [Rustfix tests](ui.md#rustfix-tests) fo
 | `known-bug`                       | No error annotation needed due to known bug                                                                              | `ui`, `crashes`, `incremental`               | Issue number `#123456`                                                                  |
 | `compare-output-by-lines`         | Compare the output by lines, rather than as a single string                                                              | All                                          | N/A                                                                                     |
 
-[^check_stdout]: presently <!-- date-check: Oct 2024 --> this has a weird quirk
+[^check_stdout]: presently <!-- date-check: Dec 2026 --> this has a weird quirk
     where the test binary's stdout and stderr gets concatenated and then
     `error-pattern`s are matched on this combined output, which is ???
     slightly questionable to say the least.

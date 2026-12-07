@@ -37,9 +37,11 @@ and you can have stable functions in unstable modules or vice versa.
 
 Previously, due to a [rustc bug], stable items inside unstable modules were
 available to stable code in that location.
-As of <!-- date-check --> September 2024, items with [accidentally stabilized
+As of <!-- date-check --> December 2026, items with [accidentally stabilized
 paths] are marked with the `#[rustc_allowed_through_unstable_modules]` attribute
 to prevent code dependent on those paths from breaking.
+The attribute requires a `message` that points users to the stable path,
+and code that uses such a path triggers the [`unstable_imports`] future-incompatibility lint.
 Do *not* add this attribute to any more items,
 unless that is needed to avoid breaking changes.
 
@@ -52,6 +54,7 @@ This prevents breaking dependencies by leveraging Cargo's lint capping.
 [issue number]: https://github.com/rust-lang/rust/issues
 [rustc bug]: https://github.com/rust-lang/rust/issues/15702
 [accidentally stabilized paths]: https://github.com/rust-lang/rust/issues/113387
+[`unstable_imports`]: https://github.com/rust-lang/rust/issues/163160
 
 ## stable
 The `#[stable(feature = "foo", since = "1.420.69")]` attribute explicitly
