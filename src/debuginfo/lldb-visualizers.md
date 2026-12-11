@@ -11,9 +11,9 @@
 [minimal_python_install]: https://discourse.llvm.org/t/a-minimal-python-install-for-lldb/88658
 [issue_167001]: https://github.com/llvm/llvm-project/issues/167001
 
-> NOTE: As of <!-- date-check --> Nov 2025,
-> LLDB's minimum supported Python version is 3.8, with plans to update it to
-> 3.9 or 3.10, depending on several outside factors. Scripts should ideally be written with only the
+> NOTE: As of <!-- date-check --> Dec 2026,
+> LLDB's minimum supported Python version is 3.8.
+> There have been proposals to raise it to 3.9 or 3.10, but none has been adopted. Scripts should ideally be written with only the
 > features available in the minimum supported Python version. Please see [this discussion][mrpv] for
 > more info.
 
@@ -115,7 +115,7 @@ determining an enum variable's variant, or checking which slots of a `HashMap` a
 The bool returned from this function is somewhat complicated, see:
 [`update` caching](#update-caching) below for more info.
 When in doubt, return `False`/`None`.
-As of <!-- date-check --> Nov 2025,
+As of <!-- date-check --> Dec 2026,
 none of the visualizers return `True`, but that may change as the debug info test suite is improved.
 
 #### `update` caching
@@ -282,7 +282,7 @@ That `SBValue` will reflect the type's
 any of its internal implementation details.
 This is deterimental in cases where we need some of
 those internal details to help complete the summary.
-As of <!-- date-check --> Nov 2025, in the synthetic we just
+As of <!-- date-check --> Dec 2026, in the synthetic we just
 run the non-synthetic value through the synthetic provider
 (`synth = SyntheticProvider(valobj.GetNonSyntheticValue(), _dict)`), but this is obviously
 suboptimal and there are plans to use the method outlined below.
@@ -587,8 +587,8 @@ We use `get_template_args` instead of `self.element_type.GetName()` for 3 reason
 the user know what the real type of the element is
 2. Type names are not subject to the limitations of DWARF and PDB nodes, so the template type in
 the name will reflect things like `*const`/`*mut` and `&`/`&mut`.
-3. As of <!-- date-check --> Nov 2025,
-we don't normalize MSVC type names, but once we do, we will need to work with the
+3. As of <!-- date-check --> Dec 2026,
+we only normalize a few MSVC type names (such as `&str` and slices), but once we normalize more, we will need to work with the
 string-names of types anyway.
 It's also much easier to cache a string-to-string conversion compared
 to an `SBType`-to-string conversion.
