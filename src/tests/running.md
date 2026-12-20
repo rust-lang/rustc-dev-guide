@@ -382,7 +382,7 @@ export TEST_DEVICE_ADDR="127.0.0.1:12345"
 ## Testing tests on wasi (wasm32-wasip1)
 
 Some tests are specific to wasm targets.
-To run theste tests, you have to pass `--target wasm32-wasip1` to `x test`.
+To run these tests, you have to pass `--target wasm32-wasip1` to `x test`.
 Additionally, you need the wasi sdk.
 Follow the install instructions from the [wasi sdk repository] to get a sysroot on your computer.
 On the [wasm32-wasip1 target support page] a minimum version is specified that your sdk must be able to build.
