@@ -1,11 +1,9 @@
 # MIR optimizations
 
 MIR optimizations are optimizations run on the [MIR] to produce better MIR before codegen.
-This is important for two reasons: first, it makes the final
-generated executable code better, and second, it means that LLVM has less work
-to do, so compilation is faster.
-Note that since MIR is generic (not
-[monomorphized] yet), these optimizations are particularly
+This is important for two reasons: first, it makes the final generated executable code better,
+and second, it means that LLVM has less work to do, so compilation is faster.
+Note that since MIR is generic (not [monomorphized] yet), these optimizations are particularly
 effective; we can optimize the generic version, so all of the monomorphizations are cheaper!
 
 [mir]: ../mir/index.md
@@ -14,11 +12,10 @@ effective; we can optimize the generic version, so all of the monomorphizations 
 MIR optimizations run after borrow checking.
 We run a series of optimization passes over the MIR to improve it.
 Some passes are required to run on all code,
-some passes don't actually do optimizations but only check stuff, and some
-passes are only turned on in `release` mode.
+some passes don't actually do optimizations but only check stuff,
+and some passes are only turned on in `release` mode.
 
-The [`optimized_mir`] [query] is called to produce the optimized MIR
-for a given [`DefId`].
+The [`optimized_mir`] [query] is called to produce the optimized MIR for a given [`DefId`].
 This query makes sure that the borrow checker has run and that some validation has occurred.
 Then, it [steals] the MIR,
 optimizes it, and returns the improved MIR.
@@ -31,8 +28,8 @@ optimizes it, and returns the improved MIR.
 ## Quickstart for adding a new optimization
 
 1. Make a Rust source file in `tests/mir-opt` that shows the code you want to optimize.
-   This should be kept simple, so avoid `println!` or other formatting
-   code if it's not necessary for the optimization.
+   This should be kept simple,
+   so avoid `println!` or other formatting code if it's not necessary for the optimization.
    The reason for this is that
    `println!`, `format!`, etc. generate a lot of MIR that can make it harder to
    understand what the optimization does to the test.
@@ -61,8 +58,8 @@ optimizes it, and returns the improved MIR.
 7. If there are issues with your optimization, experiment with it a bit and repeat steps 5 and 6.
 
 8. Commit and open a PR.
-   You can do this at any point, even if things aren't
-   working yet, so that you can ask for feedback on the PR.
+   You can do this at any point, even if things aren't working yet,
+   so that you can ask for feedback on the PR.
    Open a "WIP" PR (just prefix your PR title with `[WIP]` or otherwise note that it is a
    work in progress) in that case.
 
@@ -90,8 +87,8 @@ Typically, a pass is implemented in its own module of the [`rustc_mir_transform`
 [trans]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_mir_transform/index.html
 
 Some examples of passes are:
-- `CleanupPostBorrowck`: Remove some of the info that is only needed for
-  analyses, rather than codegen.
+- `CleanupPostBorrowck`: Remove some of the info that is only needed for analyses,
+  rather than codegen.
 - `ConstProp`: Does [constant propagation][constprop].
 
 You can see the ["Implementors" section of the `MirPass` rustdocs][impl] for more examples.
@@ -108,9 +105,8 @@ the pass.
 To enable working with slow or otherwise experimental optimization passes,
 you can specify the `-Z mir-opt-level` debug flag.
 You can find the definitions of the levels in the [compiler MCP].
-If you are developing a MIR pass and
-want to query whether your optimization pass should run, you can check the
-current level using [`tcx.sess.opts.unstable_opts.mir_opt_level`][mir_opt_level].
+If you are developing a MIR pass and want to query whether your optimization pass should run,
+you can check the current level using [`tcx.sess.opts.unstable_opts.mir_opt_level`][mir_opt_level].
 
 [compiler MCP]: https://github.com/rust-lang/compiler-team/issues/319
 [mir_opt_level]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_session/config/struct.UnstableOptions.html#structfield.mir_opt_level

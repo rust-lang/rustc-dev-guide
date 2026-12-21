@@ -1,7 +1,6 @@
 # MIR construction
 
-The lowering of [HIR] to [MIR] occurs for the following (probably incomplete)
-list of items:
+The lowering of [HIR] to [MIR] occurs for the following (probably incomplete) list of items:
 
 * Function and closure bodies
 * Initializers of `static` and `const` items
@@ -30,8 +29,8 @@ writes the result into the `RETURN_PLACE`.
 ## `unpack!` all the things
 
 Functions that generate MIR tend to fall into one of two patterns.
-First, if the function generates only statements, then it will take a
-basic block as argument onto which those statements should be appended.
+First, if the function generates only statements,
+then it will take a basic block as argument onto which those statements should be appended.
 It can then return a result as normal:
 
 ```rust,ignore
@@ -53,8 +52,8 @@ fn generate_more_mir(&mut self, block: BasicBlock) -> BlockAnd<ResultType> {
 }
 ```
 
-When you invoke these functions, it is common to have a local variable `block`
-that is effectively a "cursor".
+When you invoke these functions,
+it is common to have a local variable `block` that is effectively a "cursor".
 It represents the point at which we are adding new MIR.
 When you invoke `generate_more_mir`, you want to update this cursor.
 You can do this manually, but it's tedious:
@@ -69,8 +68,8 @@ let v = match self.generate_more_mir(..) {
 };
 ```
 
-For this reason, we offer a macro that lets you write
-`let v = unpack!(block = self.generate_more_mir(...))`.
+For this reason,
+we offer a macro that lets you write `let v = unpack!(block = self.generate_more_mir(...))`.
 It simply extracts the new block and overwrites the
 variable `block` that you named in the `unpack!`.
 
@@ -83,16 +82,15 @@ There are essentially four kinds of representations one might want of an express
 * `Operand` is an argument to e.g. a `+` operation or a function call
 * a temporary variable containing a copy of the value
 
-The following image depicts a general overview of the interactions between the
-representations:
+The following image depicts a general overview of the interactions between the representations:
 
 <img src="mir_overview.svg">
 
 [Click here for a more detailed view](mir_detailed.svg)
 
 We start out with lowering the function body to an `Rvalue` so we can create an
-assignment to `RETURN_PLACE`, This `Rvalue` lowering will in turn trigger lowering to
-`Operand` for its arguments (if any).
+assignment to `RETURN_PLACE`,
+This `Rvalue` lowering will in turn trigger lowering to `Operand` for its arguments (if any).
 `Operand` lowering either produces a `const` operand,
 or moves/copies out of a `Place`, thus triggering a `Place` lowering.
 An expression being lowered to a `Place` can in turn trigger a temporary to be created
@@ -104,8 +102,7 @@ into the local.
 ## Operator lowering
 
 Operators on builtin types are not lowered to function calls (which would end up being
-infinite recursion calls, because the trait impls just contain the operation itself
-again).
+infinite recursion calls, because the trait impls just contain the operation itself again).
 Instead there are `Rvalue`s for binary and unary operators and index operations.
 These `Rvalue`s later get codegened to llvm primitive operations or llvm intrinsics.
 
@@ -113,8 +110,8 @@ Operators on all other types get lowered to a function call to their `impl` of t
 operator's corresponding trait.
 
 Regardless of the lowering kind, the arguments to the operator are lowered to `Operand`s.
-This means all arguments are either constants, or refer to an already existing value
-somewhere in a local or static.
+This means all arguments are either constants,
+or refer to an already existing value somewhere in a local or static.
 
 ## Method call lowering
 
@@ -127,14 +124,13 @@ In [MIR] there is no difference between method calls and function calls anymore.
 lowered to `TerminatorKind::SwitchInt`.
 Each possible value (so `0` and `1` for `if`
 conditions) has a corresponding `BasicBlock` to which the code continues.
-The argument being branched on is (again) an `Operand` representing the value of
-the if condition.
+The argument being branched on is (again) an `Operand` representing the value of the if condition.
 
 ### Pattern matching
 
 `match` statements for `enum`s with variants that have fields are lowered to
-`TerminatorKind::SwitchInt`, too, but the `Operand` refers to a `Place` where the
-discriminant of the value can be found.
+`TerminatorKind::SwitchInt`, too,
+but the `Operand` refers to a `Place` where the discriminant of the value can be found.
 This often involves reading the discriminant to a new temporary variable.
 
 ## Aggregate construction
@@ -142,8 +138,7 @@ This often involves reading the discriminant to a new temporary variable.
 Aggregate values of any kind (e.g. structs or tuples) are built via `Rvalue::Aggregate`.
 All fields are lowered to `Operator`s.
 This is essentially equivalent to one assignment
-statement per aggregate field plus an assignment to the discriminant in the
-case of `enum`s.
+statement per aggregate field plus an assignment to the discriminant in the case of `enum`s.
 
 [MIR]: ./index.md
 [HIR]: ../hir.md
