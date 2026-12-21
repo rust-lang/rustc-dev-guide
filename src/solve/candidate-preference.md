@@ -204,7 +204,8 @@ There are no known issues from preferring impls over global where-bounds.
 #### Why still consider global where-bounds
 
 Given that we just use impls even if there exists a global where-bounds,
-you may ask why we don't just ignore these global where-bounds entirely: we use them to weaken the inference guidance from non-global where-bounds.
+you may ask why we don't just ignore these global where-bounds entirely;
+we use them to weaken the inference guidance from non-global where-bounds.
 
 Without a global where-bound,
 we currently prefer non-global where bounds even though there would be an applicable impl as well.
@@ -329,7 +330,7 @@ fn heck<'a, T: Trait<Assoc: Bound<'a>>>(x: <T::Assoc as Bound<'a>>::Assoc) {
 ### We prefer `ParamEnv` candidates over `AliasBound`
 
 While we use `AliasBound` candidates if the where-bound does not specify the associated type,
-in case it does,
+in the case that it does,
 we prefer the where-bound.
 This is necessary for the following example:
 ```rust
@@ -382,8 +383,9 @@ trait Eq<T> {}
 impl<T> Eq<T> for T {}
 ```
 
-I don't fully understand the cases where this preference is actually necessary and haven't been able to exploit this in fun ways yet,
-but 🤷
+I don't fully understand the cases where this preference is actually necessary,
+and haven't been able to exploit this in fun ways yet,
+but 🤷.
 
 #### We prefer global where-bounds over impls
 
@@ -457,7 +459,7 @@ where
 
 #### RPITIT `type_of` cycles
 
-We currently have to avoid impl candidates if there are where-bounds to avoid query cycles for RPITIT,
+We currently have to avoid impl candidates if there are where-bounds to avoid query cycles for RPITIT;
 see [#139762].
 It feels desirable to me to stop relying on auto-trait leakage of during RPITIT computation to remove this issue,
 see [#139788].
@@ -481,7 +483,7 @@ where
 {
     async fn resolve(self) {
         // We're awaiting `<V as AttributeValue>::{synthetic#0}` here.
-        // Normalizing that one via the the impl we're currently in
+        // Normalizing that one via the impl we're currently in
         // relies on `collect_return_position_impl_trait_in_trait_tys` which
         // ends up relying on auto-trait leakage when checking that the
         // opaque return type of this function implements the `Send` item
