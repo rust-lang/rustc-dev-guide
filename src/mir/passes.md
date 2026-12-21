@@ -7,8 +7,8 @@ If you would like to get the MIR:
 
 These will give you back the final, optimized MIR.
 For foreign def-ids, we simply read the MIR from the other crate's metadata.
-But for local def-ids, the query will
-construct the optimized MIR by requesting a pipeline of upstream queries[^query].
+But for local def-ids,
+the query will construct the optimized MIR by requesting a pipeline of upstream queries[^query].
 Each query will contain a series of passes.
 This section describes how those queries and passes work and how you can extend them.
 
@@ -21,10 +21,10 @@ where we can access the MIR dialect for type checking or other purposes:
 - `mir_built(D)` – it gives the initial MIR just after it's built;
 - `mir_const(D)` – it applies some simple transformation passes to make MIR ready for
   const qualification;
-- `mir_promoted(D)` - it extracts promotable temps into separate MIR bodies, and also makes MIR
-  ready for borrow checking;
-- `mir_drops_elaborated_and_const_checked(D)` - it performs borrow checking, runs major
-  transformation passes (such as drop elaboration) and makes MIR ready for optimization;
+- `mir_promoted(D)` - it extracts promotable temps into separate MIR bodies,
+  and also makes MIR ready for borrow checking;
+- `mir_drops_elaborated_and_const_checked(D)` - it performs borrow checking,
+  runs major transformation passes (such as drop elaboration) and makes MIR ready for optimization;
 - `optimized_mir(D)` – it performs all enabled optimizations and reaches the final state.
 
 [^query]: See the [Queries](../query.md) chapter for the general concept of query.
@@ -40,8 +40,8 @@ are defined in the [`rustc_mir_transform`][mirtransform] crate, the `MirPass` tr
 `run_pass`, that simply gets an `&mut Body` (along with the `tcx`).
 The MIR is therefore modified in place (which helps to keep things efficient).
 
-A basic example of a MIR pass is [`RemoveStorageMarkers`], which walks
-the MIR and removes all storage marks if they won't be emitted during codegen.
+A basic example of a MIR pass is [`RemoveStorageMarkers`],
+which walks the MIR and removes all storage marks if they won't be emitted during codegen.
 As you can see from its source,
 a MIR pass is defined by first defining a dummy type, a struct with no fields:
 
@@ -54,10 +54,10 @@ We can then insert this pass into the appropriate list of passes found in a quer
 `mir_built`, `optimized_mir`, etc. (If this is an optimization, it
 should go into the `optimized_mir` list.)
 
-Another example of a simple MIR pass is [`CleanupPostBorrowck`][cleanup-pass], which walks
-the MIR and removes all statements that are not relevant to code generation.
-As you can see from
-its [source][cleanup-source], it is defined by first defining a dummy type, a struct with no fields:
+Another example of a simple MIR pass is [`CleanupPostBorrowck`][cleanup-pass],
+which walks the MIR and removes all statements that are not relevant to code generation.
+As you can see from its [source][cleanup-source],
+it is defined by first defining a dummy type, a struct with no fields:
 
 ```rust
 pub struct CleanupPostBorrowck;
@@ -77,26 +77,26 @@ We [register][pass-register] this pass inside the `mir_drops_elaborated_and_cons
 (If this is an optimization, it should go into the `optimized_mir` list.)
 
 If you are writing a pass, there's a good chance that you are going to want to use a [MIR visitor].
-MIR visitors are a handy way to walk all
-the parts of the MIR, either to search for something or to make small edits.
+MIR visitors are a handy way to walk all the parts of the MIR,
+either to search for something or to make small edits.
 
 ## Stealing
 
-The intermediate queries `mir_const()` and `mir_promoted()` yield up
-a `&'tcx Steal<Body<'tcx>>`, allocated using `tcx.alloc_steal_mir()`.
+The intermediate queries `mir_const()` and `mir_promoted()` yield up a `&'tcx Steal<Body<'tcx>>`,
+allocated using `tcx.alloc_steal_mir()`.
 This indicates that the result may be **stolen** by a subsequent query – this is an
 optimization to avoid cloning the MIR.
 Attempting to use a stolen result will cause a panic in the compiler.
 Therefore, it is important that you do not accidentally read from these intermediate queries without
 the consideration of the dependency in the MIR processing pipeline.
 
-Because of this stealing mechanism, some care must be taken to
-ensure that, before the MIR at a particular phase in the processing
-pipeline is stolen, anyone who may want to read from it has already done so.
+Because of this stealing mechanism, some care must be taken to ensure that,
+before the MIR at a particular phase in the processing pipeline is stolen,
+anyone who may want to read from it has already done so.
 
-Concretely, this means that if you have a query `foo(D)`
-that wants to access the result of `mir_promoted(D)`, you need to have `foo(D)`
-calling the `mir_const(D)` query first.
+Concretely,
+this means that if you have a query `foo(D)` that wants to access the result of `mir_promoted(D)`,
+you need to have `foo(D)` calling the `mir_const(D)` query first.
 This will force it to execute even though you don't directly require its result.
 
 > This mechanism is a bit dodgy. There is a discussion of more elegant
@@ -150,8 +150,8 @@ And their stealing is irrelevant to each other,
 i.e., can be performed separately.
 
 [^star]: Note that the `*` suffix in the queries represent a set of queries with the same prefix.
-For example, `mir_borrowck*` represents `mir_borrowck`, `mir_borrowck_const_arg` and
-`mir_borrowck_opt_const_arg`.
+For example, `mir_borrowck*` represents `mir_borrowck`,
+`mir_borrowck_const_arg` and `mir_borrowck_opt_const_arg`.
 
 ### Example
 
@@ -161,14 +161,14 @@ However, that result will be **stolen** by the `mir_promoted` query at some time
 Before `mir_promoted` is ever queried, calling the `mir_const_qualif` query
 will succeed since `mir_const` will produce (if queried the first time) or cache (if queried
 multiple times) the `Steal` result and the result is **not** stolen yet.
-After `mir_promoted` is
-queried, the result would be stolen and calling the `mir_const_qualif` query to read the result
+After `mir_promoted` is queried,
+the result would be stolen and calling the `mir_const_qualif` query to read the result
 would cause a panic.
 
 Therefore, with this stealing mechanism, `mir_promoted` should guarantee any `mir_const_qualif*`
 queries are called before it actually steals, thus ensuring that the reads have already happened
-(remember that [queries are memoized](../query.md), so executing a query twice
-simply loads from a cache the second time).
+(remember that [queries are memoized](../query.md),
+so executing a query twice simply loads from a cache the second time).
 
 [rust-lang/rust#41710]: https://github.com/rust-lang/rust/issues/41710
 [mirpass]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_mir_transform/pass_manager/trait.MirPass.html

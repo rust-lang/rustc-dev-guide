@@ -1,17 +1,16 @@
 # Dataflow Analysis
 
-If you work on the MIR, you will frequently come across various flavors of
-[dataflow analysis].
-`rustc` uses dataflow to find uninitialized
-variables, determine what variables are live across a generator `yield`
-statement, and compute which `Place`s are borrowed at a given point in the control-flow graph.
-Dataflow analysis is a fundamental concept in modern
-compilers, and knowledge of the subject will be helpful to prospective contributors.
+If you work on the MIR, you will frequently come across various flavors of [dataflow analysis].
+`rustc` uses dataflow to find uninitialized variables,
+determine what variables are live across a generator `yield` statement,
+and compute which `Place`s are borrowed at a given point in the control-flow graph.
+Dataflow analysis is a fundamental concept in modern compilers,
+and knowledge of the subject will be helpful to prospective contributors.
 
 However, this documentation is not a general introduction to dataflow analysis.
 It is merely a description of the framework used to define these analyses in `rustc`.
-It assumes that the reader is familiar with the core ideas as well as
-some basic terminology, such as "transfer function", "fixpoint" and "lattice".
+It assumes that the reader is familiar with the core ideas as well as some basic terminology,
+such as "transfer function", "fixpoint" and "lattice".
 If you're unfamiliar with these terms, or if you want a quick refresher,
 [*Static Program Analysis*] is an excellent and freely available textbook.
 For those who prefer audiovisual learning, we previously recommended a series of short lectures
@@ -26,8 +25,8 @@ In addition to the type of the dataflow state, this trait defines the initial va
 at entry to each block, as well as the direction of the analysis, either forward or backward.
 The domain of your dataflow analysis must be a [lattice]
 (strictly speaking a join-semilattice) with a well-behaved `join` operator.
-See documentation for the [`lattice`] module, as well as the [`JoinSemiLattice`]
-trait, for more information.
+See documentation for the [`lattice`] module, as well as the [`JoinSemiLattice`] trait,
+for more information.
 
 ### Transfer Functions and Effects
 
@@ -44,19 +43,19 @@ Collectively, these are referred to as "per-edge effects".
 ### "Before" Effects
 
 Observant readers of the documentation may notice that there are actually *two*
-possible effects for each statement and terminator, the "before" effect and the
-unprefixed (or "primary") effect.
+possible effects for each statement and terminator,
+the "before" effect and the unprefixed (or "primary") effect.
 The "before" effects are applied immediately
 before the unprefixed effect **regardless of the direction of the analysis**.
 In other words, a backward analysis will apply the "before" effect and then the
-"primary" effect when computing the transfer function for a basic block, just
-like a forward analysis.
+"primary" effect when computing the transfer function for a basic block,
+just like a forward analysis.
 
 The vast majority of analyses should use only the unprefixed effects: Having
 multiple effects for each statement makes it difficult for consumers to know
 where they should be looking.
-However, the "before" variants can be useful in
-some scenarios, such as when the effect of the right-hand side of an assignment
+However, the "before" variants can be useful in some scenarios,
+such as when the effect of the right-hand side of an assignment
 statement must be considered separately from the left-hand side.
 
 ### Convergence
@@ -74,9 +73,9 @@ Another law is that your analysis must have a "top value" such that
 
 > *top* join *x* = *top*
 
-Having a top value ensures that your semilattice has a finite height, and the
-law state above ensures that once the dataflow state reaches top, it will no
-longer change (the fixpoint will be top).
+Having a top value ensures that your semilattice has a finite height,
+and the law state above ensures that once the dataflow state reaches top,
+it will no longer change (the fixpoint will be top).
 
 [^bottom-purpose]: The bottom value's primary purpose is as the initial dataflow
     state.
@@ -85,8 +84,8 @@ longer change (the fixpoint will be top).
 ## A Brief Example
 
 This section provides a brief example of a simple data-flow analysis at a high level.
-It doesn't explain everything you need to know, but hopefully it will
-make the rest of this page clearer.
+It doesn't explain everything you need to know,
+but hopefully it will make the rest of this page clearer.
 
 Let's say we want to do a simple analysis to find if `mem::transmute` may have
 been called by a certain point in the program.
@@ -113,9 +112,9 @@ println!("x: {}", x);
 
 ## Inspecting the Results of a Dataflow Analysis
 
-Once you have constructed an analysis, you must call `iterate_to_fixpoint`
-which will return a `Results`, which contains the dataflow state at fixpoint
-upon entry of each block.
+Once you have constructed an analysis,
+you must call `iterate_to_fixpoint` which will return a `Results`,
+which contains the dataflow state at fixpoint upon entry of each block.
 Once you have a `Results`, you can inspect the dataflow state at fixpoint at any point in the CFG.
 If you only need the state
 at a few locations (e.g., each `Drop` terminator) use a [`ResultsCursor`]. If
@@ -167,13 +166,13 @@ for (bb, block) in body.basic_blocks().iter_enumerated() {
 
 When the results of a dataflow analysis are not what you expect, it often helps to visualize them.
 This can be done with the `-Z dump-mir` flags described in [Debugging MIR].
-Start with `-Z dump-mir=F -Z dump-mir-dataflow`, where `F` is
-either "all" or the name of the MIR body you are interested in.
+Start with `-Z dump-mir=F -Z dump-mir-dataflow`,
+where `F` is either "all" or the name of the MIR body you are interested in.
 
 These `.dot` files will be saved in your `mir_dump` directory and will have the
 [`NAME`] of the analysis (e.g. `maybe_inits`) as part of their filename. Each
-visualization will display the full dataflow state at entry and exit of each
-block, as well as any changes that occur in each statement and terminator.
+visualization will display the full dataflow state at entry and exit of each block,
+as well as any changes that occur in each statement and terminator.
 See the example below:
 
 ![A graphviz diagram for a dataflow analysis](../img/dataflow-graphviz-example.png)
