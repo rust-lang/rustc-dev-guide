@@ -56,8 +56,8 @@ For example, if you are hacking on debuginfo, you may be better off with the deb
 ./x test tests/debuginfo
 ```
 
-If you only need to test a specific subdirectory of tests for any given test
-suite, you can pass that directory as a filter to `./x test`:
+If you only need to test a specific subdirectory of tests for any given test suite,
+you can pass that directory as a filter to `./x test`:
 
 ```text
 ./x test tests/ui/const-generics
@@ -150,16 +150,16 @@ You should invoke the following instead:
 
 Another common thing that people want to do is to run an **individual test**,
 often the test they are trying to fix.
-As mentioned earlier, you may pass the
-full file path to achieve this, or alternatively one may invoke `x` with the `--test-args` option:
+As mentioned earlier, you may pass the full file path to achieve this,
+or alternatively one may invoke `x` with the `--test-args` option:
 
 ```text
 ./x test tests/ui --test-args issue-1234
 ```
 
-Under the hood, the test runner invokes the standard Rust test runner (the same
-one you get with `#[test]`), so this command would wind up filtering for tests
-that include "issue-1234" in the name.
+Under the hood,
+the test runner invokes the standard Rust test runner (the same one you get with `#[test]`),
+so this command would wind up filtering for tests that include "issue-1234" in the name.
 Thus, `--test-args` is a good way to run a collection of related tests.
 
 ## Passing arguments to `rustc` when running tests
@@ -167,13 +167,13 @@ Thus, `--test-args` is a good way to run a collection of related tests.
 It can sometimes be useful to run some tests with specific compiler arguments,
 without using `RUSTFLAGS` (during development of unstable features, with `-Z` flags, for example).
 
-This can be done with `./x test`'s `--compiletest-rustc-args` option, to pass
-additional arguments to the compiler when building the tests.
+This can be done with `./x test`'s `--compiletest-rustc-args` option,
+to pass additional arguments to the compiler when building the tests.
 
 ## Editing and updating the reference files
 
-If you have changed the compiler's output intentionally, or you are making a new
-test, you can pass `--bless` to the test subcommand.
+If you have changed the compiler's output intentionally, or you are making a new test,
+you can pass `--bless` to the test subcommand.
 
 As an example, if some tests in `tests/ui` are failing, you can run this command:
 
@@ -209,15 +209,15 @@ For example, you can run all the tests in `tests/ui` as `check-pass`:
 ```
 
 By passing `--pass $mode`, you can reduce the testing time.
-For each mode, please see [Controlling pass/fail
-expectations](ui.md#controlling-passfail-expectations).
+For each mode,
+please see [Controlling pass/fail expectations](ui.md#controlling-passfail-expectations).
 
 ## Running tests with different "compare modes"
 
 UI tests may have different output depending on certain "modes" that the compiler is in.
-For example, when using the Polonius mode, a test `foo.rs` will
-first look for expected output in `foo.polonius.stderr`, falling back to the
-usual `foo.stderr` if not found.
+For example, when using the Polonius mode,
+a test `foo.rs` will first look for expected output in `foo.polonius.stderr`,
+falling back to the usual `foo.stderr` if not found.
 The following will run the UI test suite in Polonius mode:
 
 ```text
@@ -230,16 +230,16 @@ See [Compare modes](compiletest.md#compare-modes) for more details.
 
 Sometimes it's easier and faster to just run the test by hand.
 Most tests are just `.rs` files, so after [creating a rustup
-toolchain](../building/how-to-build-and-run.md#creating-a-rustup-toolchain), you
-can do something like:
+toolchain](../building/how-to-build-and-run.md#creating-a-rustup-toolchain),
+you can do something like:
 
 ```text
 rustc +stage1 tests/ui/issue-1234.rs
 ```
 
 This is much faster, but doesn't always work.
-For example, some tests include
-directives that specify specific compiler flags, or which rely on other crates,
+For example, some tests include directives that specify specific compiler flags,
+or which rely on other crates,
 and they may not run the same without those options.
 
 ## Running tests on a remote machine
@@ -261,8 +261,8 @@ To do this, first build `remote-test-server` for the remote machine (using RISC-
 The binary will be created at `./build/host/stage2-tools/$TARGET_ARCH/release/remote-test-server`.
 Copy this over to the remote machine.
 
-On the remote machine, run the `remote-test-server` with the `--bind
-0.0.0.0:12345` flag (and optionally `--verbose` flag).
+On the remote machine,
+run the `remote-test-server` with the `--bind 0.0.0.0:12345` flag (and optionally `--verbose` flag).
 Output should look like this:
 
 ```console
@@ -273,9 +273,8 @@ listening on 0.0.0.0:12345!
 
 Note that binding the server to 0.0.0.0 will allow all hosts able to reach your
 machine to execute arbitrary code on your machine.
-We strongly recommend either
-setting up a firewall to block external access to port 12345, or to use a more
-restrictive IP address when binding.
+We strongly recommend either setting up a firewall to block external access to port 12345,
+or to use a more restrictive IP address when binding.
 
 You can test if the `remote-test-server` is working by connecting to it and sending `ping\n`.
 It should reply `pong`:
@@ -286,8 +285,8 @@ ping
 pong
 ```
 
-To run tests using the remote runner, set the `TEST_DEVICE_ADDR` environment
-variable then use `x` as usual.
+To run tests using the remote runner,
+set the `TEST_DEVICE_ADDR` environment variable then use `x` as usual.
 For example, to run `ui` tests for a RISC-V machine with the IP address `1.2.3.4` use
 
 ```text
@@ -295,8 +294,8 @@ export TEST_DEVICE_ADDR="1.2.3.4:12345"
 ./x test tests/ui --target riscv64gc-unknown-linux-gnu
 ```
 
-If `remote-test-server` was run with the verbose flag, output on the test
-machine may look something like
+If `remote-test-server` was run with the verbose flag,
+output on the test machine may look something like
 
 ```text
 [...]
@@ -338,8 +337,8 @@ The following will take a look at how a target's tests are run under emulation.
 
 The Docker image for [armhf-gnu] includes [QEMU] to emulate the ARM CPU architecture.
 Included in the Rust tree are the tools [remote-test-client] and
-[remote-test-server] which are programs for sending test programs and libraries
-to the emulator, and running the tests within the emulator, and reading the results.
+[remote-test-server] which are programs for sending test programs and libraries to the emulator,
+and running the tests within the emulator, and reading the results.
 The Docker image is set up to launch `remote-test-server` and the
 build tools use `remote-test-client` to communicate with the server to
 coordinate running tests (see [src/bootstrap/src/core/build_steps/test.rs]).
@@ -394,8 +393,8 @@ Then, in `bootstrap.toml`, point to the sysroot like so:
 wasi-root = "<wasi-sdk location>/build/sysroot/install/share/wasi-sysroot"
 ```
 
-In my case I git-cloned it next to my rust folder, so it was `../wasi-sdk/build/....`
-Now, tests should just run, you don't have to set up anything else.
+In my case I git-cloned it next to my rust folder, so it was `../wasi-sdk/build/....` Now,
+tests should just run, you don't have to set up anything else.
 
 [wasi sdk repository]: https://github.com/WebAssembly/wasi-sdk
 [wasm32-wasip1 target support page]: https://github.com/rust-lang/rust/blob/HEAD/src/doc/rustc/src/platform-support/wasm32-wasip1.md#building-the-target.
