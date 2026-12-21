@@ -56,12 +56,13 @@ where
 
 ### `CandidateSource::ParamEnv`
 
-Once there's at least one *non-global* `ParamEnv` candidate, we prefer *all* `ParamEnv` candidates over other candidate kinds.
+Once there's at least one *non-global* `ParamEnv` candidate,
+we prefer *all* `ParamEnv` candidates over other candidate kinds.
 A where-bound is global if it is not higher-ranked and doesn't contain any generic parameters.
 It may contain `'static`.
 
-We try to apply where-bounds over other candidates as users tends to have the most control over them, so they can most easily
-adjust them in case our candidate preference is incorrect.
+We try to apply where-bounds over other candidates as users tends to have the most control over them,
+so they can most easily adjust them in case our candidate preference is incorrect.
 
 #### Preference over `Impl` candidates
 
@@ -105,8 +106,8 @@ fn overflow<T: Trait>() {
 
 This preference causes a lot of issues.
 See [#24066].
-Most of the
-issues are caused by preferring where-bounds over impls even, if the where-bound guides type inference:
+Most of the issues are caused by preferring where-bounds over impls even,
+if the where-bound guides type inference:
 ```rust
 trait Trait<T> {
     fn call_me(&self, x: T) {}
@@ -118,8 +119,8 @@ fn bug<T: Trait<U>, U>(x: T) {
     //~^ ERROR mismatched types
 }
 ```
-However, even if we only apply this preference if the where-bound doesn't guide inference, it may still result
-in incorrect lifetime constraints:
+However, even if we only apply this preference if the where-bound doesn't guide inference,
+it may still result in incorrect lifetime constraints:
 ```rust
 trait Trait<'a> {}
 impl<'a> Trait<'a> for &'a str {}
@@ -180,7 +181,8 @@ where
 
 Global where-bounds are either fully implied by an impl or unsatisfiable.
 If they are unsatisfiable, we don't really care what happens.
-If a where-bound is fully implied, then using the impl to prove the trait goal cannot result in additional constraints.
+If a where-bound is fully implied,
+then using the impl to prove the trait goal cannot result in additional constraints.
 For trait goals, this is only useful for where-bounds which use `'static`:
 
 ```rust
@@ -195,15 +197,19 @@ where
     x.test();
 }
 ```
-More importantly, by using impls here, we prevent global where-bounds from shadowing impls when normalizing associated types.
+More importantly, by using impls here,
+we prevent global where-bounds from shadowing impls when normalizing associated types.
 There are no known issues from preferring impls over global where-bounds.
 
 #### Why still consider global where-bounds
 
-Given that we just use impls even if there exists a global where-bounds, you may ask why we don't just ignore these global where-bounds entirely: we use them to weaken the inference guidance from non-global where-bounds.
+Given that we just use impls even if there exists a global where-bounds,
+you may ask why we don't just ignore these global where-bounds entirely: we use them to weaken the inference guidance from non-global where-bounds.
 
-Without a global where-bound, we currently prefer non-global where bounds even though there would be an applicable impl as well.
-By adding a non-global where-bound, this unnecessary inference guidance is disabled, allowing the following to compile:
+Without a global where-bound,
+we currently prefer non-global where bounds even though there would be an applicable impl as well.
+By adding a non-global where-bound, this unnecessary inference guidance is disabled,
+allowing the following to compile:
 ```rust
 fn check<Color>(color: Color)
 where
@@ -255,7 +261,8 @@ fn main() {
     println!("{}", std::mem::size_of_val(&x));
 }
 ```
-This preference also avoids ambiguity due to region constraints, I don't know whether people rely on this in practice.
+This preference also avoids ambiguity due to region constraints,
+I don't know whether people rely on this in practice.
 ```rust
 trait Bound<'a> {}
 impl<T> Bound<'static> for T {}
@@ -283,7 +290,9 @@ The candidate preference behavior during normalization is implemented in [`fn as
 
 ### We always consider `AliasBound` candidates
 
-In case the where-bound does not specify the associated item, we consider `AliasBound` candidates instead of treating the alias as rigid, even though the trait goal was proven via a `ParamEnv` candidate.
+In case the where-bound does not specify the associated item,
+we consider `AliasBound` candidates instead of treating the alias as rigid,
+even though the trait goal was proven via a `ParamEnv` candidate.
 
 ```rust
 trait Super {
@@ -319,7 +328,9 @@ fn heck<'a, T: Trait<Assoc: Bound<'a>>>(x: <T::Assoc as Bound<'a>>::Assoc) {
 
 ### We prefer `ParamEnv` candidates over `AliasBound`
 
-While we use `AliasBound` candidates if the where-bound does not specify the associated type, in case it does, we prefer the where-bound.
+While we use `AliasBound` candidates if the where-bound does not specify the associated type,
+in case it does,
+we prefer the where-bound.
 This is necessary for the following example:
 ```rust
 // Make sure we prefer the `I::IntoIterator: Iterator<Item = ()>`
@@ -371,7 +382,8 @@ trait Eq<T> {}
 impl<T> Eq<T> for T {}
 ```
 
-I don't fully understand the cases where this preference is actually necessary and haven't been able to exploit this in fun ways yet, but 🤷
+I don't fully understand the cases where this preference is actually necessary and haven't been able to exploit this in fun ways yet,
+but 🤷
 
 #### We prefer global where-bounds over impls
 
@@ -417,7 +429,8 @@ where
 ### Trait where-bounds shadow impls
 
 Normalization of associated items does not consider impls if the corresponding trait goal has been proven via a `ParamEnv` or `AliasBound` candidate.
-This means that for where-bounds which do not constrain associated types, the associated types remain *rigid*.
+This means that for where-bounds which do not constrain associated types,
+the associated types remain *rigid*.
 
 #### Using impls results in different region constraints
 
@@ -444,8 +457,10 @@ where
 
 #### RPITIT `type_of` cycles
 
-We currently have to avoid impl candidates if there are where-bounds to avoid query cycles for RPITIT, see [#139762].
-It feels desirable to me to stop relying on auto-trait leakage of during RPITIT computation to remove this issue, see [#139788].
+We currently have to avoid impl candidates if there are where-bounds to avoid query cycles for RPITIT,
+see [#139762].
+It feels desirable to me to stop relying on auto-trait leakage of during RPITIT computation to remove this issue,
+see [#139788].
 
 ```rust
 use std::future::Future;
