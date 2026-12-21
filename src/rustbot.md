@@ -17,11 +17,11 @@ However, `@rustbot` allows you to relabel an issue yourself, only with a few res
 This is mostly useful in two cases:
 
 **Helping with issue triage**: Rust's issue tracker has more than 5,000 open
-issues at the time of this writing, so labels are the most powerful tool that we
-have to keep it as tidy as possible.
-You don't need to spend hours in the issue tracker
-to triage issues, but if you open an issue, you should feel free to label it if
-you are comfortable with doing it yourself.
+issues at the time of this writing,
+so labels are the most powerful tool that we have to keep it as tidy as possible.
+You don't need to spend hours in the issue tracker to triage issues,
+but if you open an issue,
+you should feel free to label it if you are comfortable with doing it yourself.
 
 **Updating the status of a PR**: We use "status labels" to reflect the status of PRs.
 For example, if your PR has merge conflicts, it will automatically be assigned
@@ -48,9 +48,8 @@ which is meant as a reference for the bot and should be kept up to date every ti
 bot gets an upgrade.
 
 `@rustbot` is maintained by the Release team.
-If you have any feedback regarding
-existing commands or suggestions for new commands, feel free to reach out
-[on Zulip] or file an issue in [the triagebot repository].
+If you have any feedback regarding existing commands or suggestions for new commands,
+feel free to reach out [on Zulip] or file an issue in [the triagebot repository].
 
 [documentation]: https://forge.rust-lang.org/triagebot/index.html
 [on zulip]: https://rust-lang.zulipchat.com/#narrow/stream/224082-t-release.2Ftriagebot
