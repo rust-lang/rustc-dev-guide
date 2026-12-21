@@ -151,7 +151,7 @@ You should invoke the following instead:
 Another common thing that people want to do is to run an **individual test**,
 often the test they are trying to fix.
 As mentioned earlier, you may pass the full file path to achieve this,
-or alternatively one may invoke `x` with the `--test-args` option:
+or may alternatively invoke `x` with the `--test-args` option:
 
 ```text
 ./x test tests/ui --test-args issue-1234
@@ -384,8 +384,9 @@ Some tests are specific to wasm targets.
 To run these tests, you have to pass `--target wasm32-wasip1` to `x test`.
 Additionally, you need the wasi sdk.
 Follow the install instructions from the [wasi sdk repository] to get a sysroot on your computer.
-On the [wasm32-wasip1 target support page] a minimum version is specified that your sdk must be able to build.
-Some cmake commands that take a while and give a lot of very concerning c++ warnings...
+On the [wasm32-wasip1 target support page],
+a minimum version is specified that your sdk must be able to build.
+Some cmake commands that take a while and give a lot of very concerning C++ warnings...
 Then, in `bootstrap.toml`, point to the sysroot like so:
 
 ```toml
@@ -393,8 +394,8 @@ Then, in `bootstrap.toml`, point to the sysroot like so:
 wasi-root = "<wasi-sdk location>/build/sysroot/install/share/wasi-sysroot"
 ```
 
-In my case I git-cloned it next to my rust folder, so it was `../wasi-sdk/build/....` Now,
-tests should just run, you don't have to set up anything else.
+You can git-clone it next to yout local Rust checkout, such that it is `../wasi-sdk/build/`.
+The tests should then just run, without a need to set up anything else.
 
 [wasi sdk repository]: https://github.com/WebAssembly/wasi-sdk
 [wasm32-wasip1 target support page]: https://github.com/rust-lang/rust/blob/HEAD/src/doc/rustc/src/platform-support/wasm32-wasip1.md#building-the-target.
