@@ -234,6 +234,7 @@
         - [Placeholders and universes](./borrow-check/region-inference/placeholders-and-universes.md)
         - [Closure constraints](./borrow-check/region-inference/closure-constraints.md)
         - [Error reporting (stub)](./borrow-check/region-inference/error-reporting.md)
+    - [Loan liveness](./borrow-check/loan-liveness.md)
     - [Two-phase-borrows](./borrow-check/two-phase-borrows.md)
     - [Debugging the borrow checker](./borrow-check/debugging.md)
 - [Closure capture inference](./closure.md)

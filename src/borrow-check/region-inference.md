@@ -1,12 +1,13 @@
 # Region inference (NLL)
 
-The MIR-based region checking code is located in [the `rustc_mir::borrow_check` module][nll].
+The MIR-based region checking code is located in [the `rustc_borrowck` crate][nll].
 
 [nll]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_borrowck/index.html
 
-The MIR-based region analysis consists of two major functions:
+For a given MIR body, the borrow checker [collects constraints][collect] and then
+[checks them][check].
 
-- [`replace_regions_in_mir`], invoked first, has two jobs:
+1. [`replace_regions_in_mir`], invoked first, has two jobs:
   - First, it finds the set of regions that appear within the
     signature of the function (e.g., `'a` in `fn foo<'a>(&'a u32) {
     ... }`).
@@ -18,18 +19,16 @@ The MIR-based region analysis consists of two major functions:
     The intention is that – eventually – they
     will be "erased regions" (i.e., no information at all), since we
     won't be doing lexical region inference at all.
-- [`compute_regions`], invoked second: this is given as argument the results of move analysis.
-  It has the job of computing values for all
-  the inference variables that `replace_regions_in_mir` introduced.
-  - To do that, it first runs the [MIR type checker].
-    This is basically a normal type-checker, but specialized to MIR,
-    which is much simpler than full Rust, of course.
-    Running the MIR type checker will however create various [constraints][cp] between region
-    variables, indicating their potential values and relationships to one another.
-  - After this, we perform [constraint propagation][cp] by creating a
-    [`RegionInferenceContext`] and invoking its [`solve`] method.
-  - The [NLL RFC] also includes fairly thorough (and hopefully readable) coverage.
+2. The [MIR type checker] collects constraints on those variables,
+   including where they must be live and which regions must outlive others.
+3. [`compute_regions`] uses [`RegionInferenceContext`] and its [`solve`] method
+   to [propagate the constraints][cp] and check the inferred region values.
+   We then compute [loan liveness](loan-liveness.md).
 
+See the [NLL RFC] for the background to region inference.
+
+[collect]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_borrowck/fn.borrowck_collect_region_constraints.html
+[check]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_borrowck/fn.borrowck_check_region_constraints.html
 [cp]: ./region-inference/constraint-propagation.md
 [fvb]: ../appendix/background.md#free-vs-bound
 [`replace_regions_in_mir`]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_borrowck/nll/fn.replace_regions_in_mir.html
