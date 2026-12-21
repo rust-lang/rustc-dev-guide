@@ -18,7 +18,7 @@ This is mostly useful in two cases:
 
 **Helping with issue triage**: Rust's issue tracker has more than 5,000 open
 issues at the time of this writing,
-so labels are the most powerful tool that we have to keep it as tidy as possible.
+so labels are the most powerful tool that helps us keep it as tidy as possible.
 You don't need to spend hours in the issue tracker to triage issues,
 but if you open an issue,
 you should feel free to label it if you are comfortable with doing it yourself.
