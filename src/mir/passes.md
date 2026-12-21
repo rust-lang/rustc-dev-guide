@@ -151,7 +151,7 @@ i.e., can be performed separately.
 
 [^star]: Note that the `*` suffix in the queries represent a set of queries with the same prefix.
 For example, `mir_borrowck*` represents `mir_borrowck`,
-`mir_borrowck_const_arg` and `mir_borrowck_opt_const_arg`.
+`mir_borrowck_const_arg`, and `mir_borrowck_opt_const_arg`.
 
 ### Example
 

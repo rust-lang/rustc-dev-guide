@@ -53,7 +53,7 @@ so there is no need to track initializedness through them.
 When a local variable goes out of scope (`Drop`),
 or when a structural path is overwritten via assignment (`DropAndReplace`),
 we check for any drop obligations for that variable or path.
- Unless that obligation has been released by this point,
+Unless that obligation has been released by this point,
 its associated `Drop` implementation will be called.
 For `enum` types, only fields corresponding to the "active" variant need to be dropped.
 When processing drop obligations for such types,
@@ -161,8 +161,8 @@ Inside drop elaboration,
 each variant of the enum is treated like a field,
 with the invariant that only one of those "variant fields" can be initialized at any given time.
 In the general case, we do not know which variant is the active one,
-so we will have to call the drop glue for the enum (which checks the discriminant) or check the
-discriminant ourselves as part of an elaborated `Open` drop.
+so we will have to call the drop glue for the enum (which checks the discriminant),
+or check the discriminant ourselves as part of an elaborated `Open` drop.
 However, in certain cases (within a `match` arm,
 for example) we do know which variant of an enum is active.
 This information is encoded in the `MaybeInitializedPlaces`
