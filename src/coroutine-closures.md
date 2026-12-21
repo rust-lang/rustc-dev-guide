@@ -25,8 +25,8 @@ other coroutine flavors such as `gen`) are represented in HIR as a `hir::Closure
 The closure-kind of the `hir::Closure` is `ClosureKind::CoroutineClosure(_)`[^k1],
 which wraps an async block,
 which is also represented in HIR as a `hir::Closure`.
-The closure-kind of the async block is `ClosureKind::Closure(CoroutineKind::Desugared(_,
-CoroutineSource::Closure))`[^k2].
+The closure-kind of the async block is
+`ClosureKind::Closure(CoroutineKind::Desugared(_, CoroutineSource::Closure))`[^k2].
 
 [^k1]: <https://github.com/rust-lang/rust/blob/5ca0e9fa9b2f92b463a0a2b0b34315e09c0b7236/compiler/rustc_ast_lowering/src/expr.rs#L1147>
 
@@ -50,9 +50,8 @@ since that would defeat the purpose of the self-borrowing of an async closure.
 
 For the purposes of keeping the implementation mostly future-compatible (i.e. with gen `|| {}` and `async gen || {}`), most of this section calls async closures "coroutine-closures".
 
-The main thing that this PR introduces is a new `TyKind` called `CoroutineClosure`[^t1] and corresponding variants on other relevant enums in typeck and borrowck (`UpvarArgs`,
-`DefiningTy`,
-`AggregateKind`).
+The main thing that this PR introduces is a new `TyKind` called `CoroutineClosure`[^t1],
+as well as corresponding variants on other relevant enums in typeck and borrowck (`UpvarArgs`, `DefiningTy`, `AggregateKind`).
 
 [^t1]: <https://github.com/rust-lang/rust/blob/5ca0e9fa9b2f92b463a0a2b0b34315e09c0b7236/compiler/rustc_type_ir/src/ty_kind.rs#L163-L168>
 
@@ -75,11 +74,8 @@ the coroutine-closure may be thought as containing several different signature t
 
 To conveniently recreate both of these signatures,
 the `signature_parts_ty` stores all of the relevant parts of the coroutine returned by this coroutine-closure.
-This signature parts type will have the general shape of `fn(tupled_inputs,
-resume_ty) -> (return_ty,
-yield_ty)`,
-where `resume_ty`,
-`return_ty`,
+This signature parts type will have the general shape of `fn(tupled_inputs, resume_ty) -> (return_ty, yield_ty)`,
+where `resume_ty`, `return_ty`,
 and `yield_ty` are the respective types for the *coroutine* returned by the coroutine-closure[^c1].
 
 [^c1]: <https://github.com/rust-lang/rust/blob/5ca0e9fa9b2f92b463a0a2b0b34315e09c0b7236/compiler/rustc_type_ir/src/ty_kind/closure.rs#L221-L229>
@@ -187,13 +183,12 @@ we iterate through all of the clauses that may be relevant (for the expectation 
 
 To extract a signature, we consider two situations:
 * Projection predicates with `AsyncFnOnce::Output`,
-which we will use to extract the inputs and output type for the closure.
+  which we will use to extract the inputs and output type for the closure.
   This corresponds to the situation that there was a `F: AsyncFn*() -> T` bound[^deduce2].
 * Projection predicates with `FnOnce::Output`, which we will use to extract the inputs.
   For the output,
   we also try to deduce an output by looking for relevant `Future::Output` projection predicates.
-  This corresponds to the situation that there was an `F: Fn*() -> T,
-  T: Future<Output = U>` bound.[^deduce3]
+  This corresponds to the situation that there was an `F: Fn*() -> T, T: Future<Output = U>` bound.[^deduce3]
     * If there is no `Future` bound, we simply use a fresh infer var for the output.
       This corresponds to the case where one can pass an async closure to a combinator function like `Option::map`.[^deduce4]
 
@@ -215,7 +210,8 @@ We defer[^call1] the computation of a coroutine-closure's "kind" (i.e. its maxim
 
 Unlike regular closures,
 whose return type does not change depending on what `Fn*` trait we call it with,
-coroutine-closures *do* end up returning different coroutine types depending on the flavor of `AsyncFn*` trait used to call it.
+coroutine-closures *do* end up returning different coroutine types,
+depending on the flavor of `AsyncFn*` trait used to call it.
 
 Specifically, while the def-id of the returned coroutine does not change,
 the upvars[^call2] (which are either borrowed or moved from the parent coroutine-closure) and the coroutine-kind[^call3] are dependent on the calling mode.
@@ -248,10 +244,10 @@ s.as_bytes();
 // ^^^ That means we can't call any methods on the awaited return of a coroutine-closure, like... at all!
 ```
 
-So *instead*, we use this alias (in this case, a projection: `AsyncFnKindHelper::Upvars<'env,
-...>`) to delay the computation of the *tupled upvars* and give us something to put in its place,
-while still allowing us to return a `TyKind::Coroutine` (which is a rigid type) and we may successfully confirm the built-in traits we need (in our case,
-`Future`),
+So *instead*, we use this alias (in this case, a projection: `AsyncFnKindHelper::Upvars<'env, ...>`)
+to delay the computation of the *tupled upvars* and give us something to put in its place,
+while still allowing us to return a `TyKind::Coroutine` (which is a rigid type),
+and we may successfully confirm the built-in traits we need (in our case, `Future`),
 since the `Future` implementation doesn't depend on the upvars at all.
 
 ### Upvar analysis
@@ -319,7 +315,13 @@ let c = async move || {
 };
 ```
 
-`x` will be moved into the coroutine-closure, but the coroutine that is returned would only borrow `&x`. However, since we also capture `y` and drop it, the coroutine-closure is forced to be `AsyncFnOnce`. We must also force the capture of `x` to happen by-move. To determine this situation in particular, since unlike the last example the coroutine-kind's closure-kind has not yet been constrained, we must analyze the body of the coroutine-closure to see if how all of the upvars are used, to determine if they've been used in a way that is "consuming" -- i.e. that would force it to `FnOnce`[^bm2].
+`x` will be moved into the coroutine-closure, but the coroutine that is returned would only borrow `&x`.
+However, since we also capture `y` and drop it, the coroutine-closure is forced to be `AsyncFnOnce`.
+We must also force the capture of `x` to happen by-move.
+To determine this situation in particular,
+since unlike the last example the coroutine-kind's closure-kind has not yet been constrained,
+we must analyze the body of the coroutine-closure to see if how all of the upvars are used,
+to determine if they've been used in a way that is "consuming" -- i.e. that would force it to `FnOnce`[^bm2].
 
 [^bm1]: <https://github.com/rust-lang/rust/blob/7c7bb7dc017545db732f5cffec684bbaeae0a9a0/compiler/rustc_hir_typeck/src/upvar.rs#L211-L248>
 
@@ -354,7 +356,7 @@ let c = async move || {
 ```
 
 2. If a coroutine is mutably borrowing from a parent capture,
-then that mutable borrow cannot live for longer than either the parent *or* the borrow that we have on the original upvar.
+   then that mutable borrow cannot live for longer than either the parent *or* the borrow that we have on the original upvar.
    Therefore we always need to borrow the child capture with the lifetime of the parent coroutine-closure's env.
 
 ```rust
@@ -372,7 +374,8 @@ let c = async || {
 If either of these cases apply,
 then we should capture the borrow with the lifetime of the parent coroutine-closure's env.
 Luckily, if this function is not correct, then the program is not unsound,
-since we still borrowck and validate the choices made from this function -- the only side-effect is that the user may receive unnecessary borrowck errors.
+since we still borrowck and validate the choices made from this function;
+the only side-effect is that the user may receive unnecessary borrowck errors.
 
 ### Instance resolution
 
@@ -383,7 +386,8 @@ and the `Future::poll` of the coroutine that gets returned resolves to the body 
 [^res1]: <https://github.com/rust-lang/rust/blob/705cfe0e966399e061d64dd3661bfbc57553ed87/compiler/rustc_ty_utils/src/instance.rs#L351>
 
 If a coroutine-closure has a closure-kind of `FnMut`/`Fn`,
-then the same applies to `AsyncFn` and the corresponding `Future` implementation of the coroutine that gets returned.[^res1] However,
+then the same applies to `AsyncFn` and the corresponding `Future` implementation of the coroutine that gets returned[^res1].
+However,
 we use a MIR shim to generate the implementation of `AsyncFnOnce::call_once`/`FnOnce::call_once`[^res2],
 and `Fn::call`/`FnMut::call_mut` instances if they exist[^res3].
 
