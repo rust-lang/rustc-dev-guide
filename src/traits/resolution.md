@@ -116,7 +116,7 @@ the obligation contains unbound inference variables.
 
 The subroutines that decide whether a particular impl/where-clause/etc applies
 to a particular obligation are collectively referred to as the process of
-_matching_. For `impl` candidates <!-- date-check: Oct 2022 -->,
+_matching_. For `impl` candidates <!-- date-check: Dec 2026 -->,
 this amounts to unifying the impl header (the `Self` type and the trait arguments)
 while ignoring nested obligations.
 If matching succeeds then we add it to a set of candidates.
@@ -129,7 +129,7 @@ then we are done: this is the only impl in scope that could possibly apply.
 Otherwise, we can **winnow** down the set of candidates by using where clauses and other conditions.
 Winnowing uses `evaluate_candidate` to check whether the nested obligations may apply.
 If this still leaves more than 1 candidate,
-we use ` fn candidate_should_be_dropped_in_favor_of` to prefer some candidates over others.
+`winnow_candidates` prefers some candidates over others.
 
 
 If this reduced set yields a single, unambiguous entry, we're good to go,
