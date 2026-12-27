@@ -1,5 +1,5 @@
 # Coercions
-<!-- date-check: Dec 2025 -->
+<!-- date-check: Dec 2026 -->
 
 Coercions are implicit operations which transform a value into a different type.
 A coercion *site* is a position where a coercion is able to be implicitly performed.
