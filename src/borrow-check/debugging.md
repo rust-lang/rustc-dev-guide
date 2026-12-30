@@ -25,6 +25,23 @@ They _do_ however show up in the SCC graph.
 This is why there are outgoing edges from `SCC(5)` in the SCC graph that do not seem
 to have corresponding edges in the region outlives graph above.
 
+## Debugging loan liveness
+
+Polonius Alpha relies on location-sensitive loan propagation for borrow checking. This requires
+three pieces of information:
+- localized region constraints
+- region liveness
+- region variance
+
+Information on the first two are available through Polonius mir dumps, which can be generated with:
+
+```console
+rustc -Zdump-mir=polonius example.rs
+```
+
+These dumps allow you to trace, for each loan, the localized constraints through which loans
+propagate.
+
 ## See also
 
 The [general instructions on debugging dataflow](../mir/dataflow.md) also apply to

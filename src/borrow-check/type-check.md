@@ -7,7 +7,9 @@ Despite this, we also do a [type checking pass in MIR][type_check].
 
 The MIR is our fully-typed intermediate representation, the types of all items and the contents of their bodies are known by this point and by constructing the MIR we know its types are correct.
 The reason to do a type checking pass on this already-typed, already-checked IR is to accumulate information about lifetimes[^lifetimes] for borrow checking.
+MIR type checking records constraints between lifetimes and the location(s) where those constraints must hold. Further, it marks what locations every region is live (i.e. is present in a local that is live).
 See: [`borrowck_collect_region_constraints`][borrowck_collect_region_constraints].
+[Loan liveness](loan-liveness.md#how-loans-propagate) explains how Polonius uses region constraints and liveness to track individual borrows.
 
 [^lifetimes]: AKA regions AKA loans.
 
@@ -24,8 +26,8 @@ The erase-and-re-infer strategy in MIR is called [Region Uniquification](#region
 
 TODO: Talk more about Region Uniquification and any still-existing use of it.
 
-[borrowck_collect_region_constraints]: https://doc.rust-lang.org/stable/nightly-rustc/rustc_borrowck/fn.borrowck_collect_region_constraints.html
-[type_check]: https://doc.rust-lang.org/stable/nightly-rustc/rustc_borrowck/type_check/fn.type_check.html
+[borrowck_collect_region_constraints]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_borrowck/fn.borrowck_collect_region_constraints.html
+[type_check]: https://doc.rust-lang.org/nightly/nightly-rustc/rustc_borrowck/type_check/fn.type_check.html
 
 ## User types
 

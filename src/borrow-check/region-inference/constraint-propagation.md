@@ -32,9 +32,11 @@ It is given some set of constraints `{C}` and it computes a set of values
 
 As a simple example, if we have a liveness constraint `R live at E`,
 then we can apply `Values(R) = Values(R) union {E}` to make the constraint be satisfied.
-Similarly, if we have an outlives constraints `R1: R2`,
+Similarly, if we have an outlives constraint `R1: R2`,
 we can apply `Values(R1) = Values(R1) union Values(R2)`.
 (Member constraints are more complex and we discuss them [in this section][m_c].)
+
+Polonius also uses `R1: R2` for [loan propagation](../loan-liveness.md#how-loans-propagate).
 
 In practice, however, we are a bit more clever.
 Instead of applying the constraints in a loop,
